@@ -1,0 +1,154 @@
+/* =====================================================================
+   ZEBRA MOTION — shared motion layer for the admin console AND the
+   student portal (both render inside the same .zx shell).
+
+   Loaded by includes/admin_ui.php (za_head) and includes/ui.php
+   (zfms head, app pages only — not the sign-in screens).
+
+   How it is switched on (inline <script> in each <head>):
+     html.zm        motion allowed (no prefers-reduced-motion, JS on)
+     html.zm-first  first page of this browser session -> shell entrance
+     html.zm-go     page is ready (preloader gone) -> animations run
+     html.zm-vt     arrived via a cross-page View Transition
+     html.zm-done   entrance finished -> entrance rules switched off so
+                    hidden things (modals, filtered rows) don't replay them
+   zmotion.js adds: .zm-later / .zm-in (scroll reveal), --zm-i / --zm-r
+   stagger indexes, press feedback, theme "circle" reveal, progress bar.
+
+   Only opacity / translate / scale / clip-path are animated (GPU, no
+   layout). `translate` + `scale` are used instead of `transform` so they
+   never fight the existing hover lifts that use transform.
+   Without JS, or with reduced motion, nothing here applies.
+   ===================================================================== */
+
+:root {
+  --zm-ease: cubic-bezier(.22, 1, .36, 1);      /* out-expo settle   */
+  --zm-spring: cubic-bezier(.34, 1.4, .64, 1);  /* soft overshoot    */
+  --zm-base: 0s;                                /* extra delay before content */
+  --zm-row-base: .32s;
+}
+.zm-first { --zm-base: .22s; }
+
+@keyframes zmRise  { from { opacity: 0; translate: 0 22px; scale: .985; } }
+@keyframes zmRow   { from { opacity: 0; translate: 0 10px; } }
+@keyframes zmCard  { from { opacity: 0; translate: 0 18px; scale: .96; } }
+@keyframes zmDrop  { from { opacity: 0; translate: 0 -26px; scale: .98; } }
+@keyframes zmSide  { from { opacity: 0; translate: -28px 0; } }
+@keyframes zmItem  { from { opacity: 0; translate: -10px 0; } }
+@keyframes zmFade  { from { opacity: 0; } }
+@keyframes zmVtOut { to   { opacity: 0; translate: 0 -6px; } }
+@keyframes zmVtIn  { from { opacity: 0; } }
+@keyframes zmBar   { from { scale: 0 1; } to { scale: 1 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* Hold every entrance at its first frame until the page is ready, so
+     nothing plays unseen underneath the loading screen. */
+  html.zm:not(.zm-go) .zx-head,
+  html.zm:not(.zm-go) .zx-rail,
+  html.zm:not(.zm-go) .zx-rail *,
+  html.zm:not(.zm-go) .zx-main,
+  html.zm:not(.zm-go) .zx-main * { animation-play-state: paused !important; }
+
+  /* Arrived through a page transition: the old page cross-fades straight
+     into this one, so the loading screen is skipped. */
+  html.zm-vt #za-preloader, html.zm-vt #sp-preloader { display: none !important; }
+
+  /* ------------------------------------------------ Shell entrance (once per session) */
+  html.zm-first .zx-head { animation: zmDrop .75s var(--zm-ease) backwards; }
+  html.zm-first .zx-head .zx-tabs a,
+  html.zm-first .zx-head__right > * { animation: zmFade .6s ease backwards; animation-delay: calc(.25s + var(--zm-i, 0) * 50ms); }
+
+  @media (min-width: 981px) {
+    html.zm-first .zx-rail__card { animation: zmSide .7s var(--zm-ease) backwards; }
+    html.zm-first .zx-rail__card + .zx-rail__card { animation-delay: .08s; }
+    html.zm-first .zx-rail__nav > a,
+    html.zm-first .zx-rail__nav > .zx-rail__label { animation: zmItem .5s var(--zm-ease) backwards; animation-delay: calc(.2s + var(--zm-i, 0) * 28ms); }
+  }
+
+  /* ------------------------------------------------ Page content cascade
+     Every top-level block of <main> rises in, one after another.
+     The admin dashboard has its own choreography (zdash-motion.css). */
+  html.zm:not(.zm-done):not(.zdm-js) .zx-main > :not(script):not(style):not(link):not(.za-toasts):not(.za-modal-veil):not(.modal-veil):not(.reveal):not(.rise) {
+    animation: zmRise .75s var(--zm-ease) backwards;
+    animation-delay: calc(var(--zm-base) + var(--zm-i, 0) * 70ms);
+  }
+
+  /* Cards inside grids and stat rows pop in with their own little stagger */
+  html.zm:not(.zm-done):not(.zdm-js) .zx-main .za-grid > *,
+  html.zm:not(.zm-done):not(.zdm-js) .zx-main .za-stat {
+    animation: zmCard .7s var(--zm-ease) backwards;
+    animation-delay: calc(var(--zm-base) + .12s + var(--zm-c, 0) * 60ms);
+  }
+
+  /* Table rows slide up row by row (first 14 rows; the rest just appear) */
+  html.zm:not(.zm-done) .zx-main tbody tr,
+  html.zm .zx-main .zm-in:not(.zm-settled) tbody tr {
+    animation: zmRow .5s var(--zm-ease) backwards;
+    animation-delay: calc(var(--zm-base) + var(--zm-row-base) + var(--zm-r, 0) * 38ms);
+  }
+
+  /* ------------------------------------------------ Scroll reveal (below the fold) */
+  html.zm .zx-main > .zm-later { --zm-base: 0s; --zm-row-base: .12s; }
+  html.zm .zx-main > .zm-later:not(.zm-in) { opacity: 0; translate: 0 26px; animation: none !important; }
+  html.zm .zx-main > .zm-later:not(.zm-in) * { animation: none !important; }
+  html.zm .zx-main > .zm-later.zm-in { animation: zmRise .8s var(--zm-ease) backwards !important; animation-delay: 0s !important; }
+  html.zm .zx-main > .zm-later.zm-in:not(.zm-settled) .za-grid > *,
+  html.zm .zx-main > .zm-later.zm-in:not(.zm-settled) .za-stat {
+    animation: zmCard .65s var(--zm-ease) backwards;
+    animation-delay: calc(.1s + var(--zm-c, 0) * 60ms);
+  }
+
+  /* ------------------------------------------------ Micro-interactions */
+  .zx-rail__nav a i { transition: translate .35s var(--zm-spring), scale .35s var(--zm-spring); }
+  .zx-rail__nav a:hover i { translate: 2px 0; scale: 1.12; }
+  .zx-rail__nav a.is-on i { scale: 1.06; }
+
+  .zx-round i, .zx-new i { transition: rotate .45s var(--zm-spring), scale .3s var(--zm-spring); }
+  .zx-new:hover i { rotate: 90deg; }
+  .zx-round--settings:hover i { rotate: 60deg; }
+  .zx-round:hover .fa-bell { animation: zmBell .8s ease; }
+  @keyframes zmBell { 20% { rotate: 14deg; } 40% { rotate: -10deg; } 60% { rotate: 6deg; } 80% { rotate: -3deg; } }
+
+  .zx-me__caret { transition: rotate .3s var(--zm-ease); }
+  .za-drop.open .zx-me__caret, .sp-top-me.is-open .zx-me__caret { rotate: 180deg; }
+
+  /* Reading-progress hairline under the floating header */
+  .zm-progress {
+    position: fixed; left: 0; right: 0; top: 0; z-index: 100; height: 3px; pointer-events: none;
+    background: linear-gradient(90deg, #2E8B50, #51BE78 60%, #A7E06B);
+    transform-origin: 0 50%; scale: 0 1;
+    border-radius: 0 3px 3px 0;
+  }
+  @supports (animation-timeline: scroll()) {
+    .zm-progress { animation: zmBar linear both; animation-timeline: scroll(root block); }
+  }
+
+  /* ------------------------------------------------ Page-to-page transitions
+     Supported browsers (Chrome/Edge 126+, Safari 18.2+) morph between pages:
+     the header and rail stay put, the active menu pill glides to the new
+     item, and the page content cross-fades. Others just load normally. */
+  @view-transition { navigation: auto; }
+
+  .zx-head { view-transition-name: zm-head; }
+  .zx-rail { view-transition-name: zm-rail; }
+  .zx-rail__nav a.is-on { view-transition-name: zm-rail-on; }
+  .zx-tabs a.is-on { view-transition-name: zm-tab-on; }
+
+  ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: var(--zm-ease); }
+  ::view-transition-old(root) { animation: zmVtOut .22s ease both; }
+  ::view-transition-new(root) { animation: zmVtIn .32s ease .06s both; }
+
+  /* Light/dark switch: a circle grows from the button that was pressed
+     (zmotion.js). The whole page is one snapshot while that happens. */
+  html.zm-theme-vt .zx-head, html.zm-theme-vt .zx-rail,
+  html.zm-theme-vt .zx-rail__nav a.is-on, html.zm-theme-vt .zx-tabs a.is-on { view-transition-name: none; }
+  html.zm-theme-vt::view-transition-old(root),
+  html.zm-theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+}
+
+/* Reduced motion: no page morphs, no entrance, everything visible. */
+@media (prefers-reduced-motion: reduce) {
+  .zm-progress { display: none; }
+  html.zm .zx-main > .zm-later { opacity: 1 !important; translate: none !important; }
+}

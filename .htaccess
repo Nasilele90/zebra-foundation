@@ -1,0 +1,59 @@
+# =====================================================================
+#  Zebra Foundation — site-wide security rules (public_html root)
+# =====================================================================
+
+# No directory listings anywhere
+Options -Indexes
+ServerSignature Off
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # --- Preferred domain: zebrafoundation.in -> www (one 301 hop) ---
+  # Goes straight to https://www, so http://zebrafoundation.in also needs
+  # only one redirect. Only the bare domain matches: www, subdomains
+  # (portfolio.) and localhost are untouched, so this cannot loop.
+  RewriteCond %{HTTP_HOST} ^zebrafoundation\.in(:[0-9]+)?$ [NC]
+  RewriteRule ^ https://www.zebrafoundation.in%{REQUEST_URI} [L,R=301,NE]
+
+  # --- Force HTTPS in production (never on localhost / XAMPP) -------
+  # X-Forwarded-Proto covers hosts that terminate TLS at a proxy/CDN.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$ [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # --- Private folders: PHP include()s them, browsers never need them ---
+  RewriteRule ^(includes|tools|PHPMailer-master|PHPMailer|private|logs|backups?|_backup[^/]*)(/|$) - [F,L]
+
+  # --- Hidden files and folders (.git, .env, .user.ini, …) ----------
+  #     .well-known stays reachable for SSL certificate validation.
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule (^|/)\. - [F,L]
+</IfModule>
+
+# --- Backups, dumps, logs, configs and source/dev files ---------------
+<FilesMatch "(?i)(\.(bak|old|orig|backup|save|sav|swp|swo|tmp|temp|sql|sqlite|sqlite3|db|log|env|ini|conf|cnf|config|sh|bash|bat|cmd|ps1|psd|md|lock|dist|zip|tar|gz|tgz|bz2|rar|7z|pem|key|crt|csr|p12|htpasswd)$|\.bak-|\.before-|~$)">
+  Require all denied
+</FilesMatch>
+<FilesMatch "(?i)^(connect\.php|composer\.(json|lock)|package(-lock)?\.json|phpinfo\.php|info\.php|test\.php)$">
+  Require all denied
+</FilesMatch>
+
+# --- Security headers ---------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # CSP limited to directives that cannot break the existing inline
+  # scripts/styles and CDN fonts: blocks clickjacking, plugin content,
+  # <base> hijacking and forms posting to other sites.
+  Header always set Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+  # HSTS only over HTTPS (PHP pages also send it — see includes/security.php)
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+</IfModule>

@@ -1,0 +1,14 @@
+User-agent: *
+# Student/admin portal: not for search results
+Disallow: /zebra/
+# ...except the public scholarship images and published attachments
+# that the public scholarship pages display
+Allow: /zebra/uploads/sch_
+Allow: /zebra/uploads/scholarship_
+Allow: /zebra/uploads/bannerimage_
+Allow: /zebra/uploads/universitylogo_
+Allow: /zebra/uploads/copy_
+Allow: /zebra/uploads/announce_
+Allow: /zebra/scholarship_file.php
+
+Sitemap: https://www.zebrafoundation.in/sitemap.xml

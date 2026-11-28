@@ -1,0 +1,68 @@
+﻿# Private database connections
+/connect.php
+/includes/load-secrets.php
+/zebra/config/config.php
+/zebra/includes/connect.php
+
+# Claude local settings
+/.claude/
+
+# Private uploads
+/uploads/*
+!/uploads/.gitkeep
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Database backups and files
+*.sql
+*.sql.zip
+*.sqlite
+*.db
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Operating system files
+Thumbs.db
+.DS_Store
+
+# Private uploaded files
+/uploads/
+
+
+# Allow safe secrets loader source
+!/includes/load-secrets.php
+
+# Private team photographs
+/team/
+/assets/team/
+
+
+# Private photographs and uploads
+/team/
+/assets/team/
+/uploads/
+
+# Private credentials
+/connect.php
+/includes/load-secrets.php
+/zebra/config/config.php
+/zebra/includes/connect.php
+
+# Local development
+/.claude/
+.env
+.env.*
+!.env.example
+
+# Database backups
+*.sql
+*.sql.zip
+*.sqlite
+*.db
+
+/zebra/assets/team/

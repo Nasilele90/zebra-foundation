@@ -1,0 +1,386 @@
+/* ==========================================================================
+   Zebra Foundation: sign-in / account screens (green theme)
+   Loaded only when zfms_head(..., ['auth' => true]). Builds on zstudent.css
+   and re-points its colour tokens to the Zebra greens, so no blue remains.
+   ========================================================================== */
+
+body.zf-auth {
+  /* neutral inks with a faint green cast (replaces the navy inks) */
+  --ink-900: #14211A;
+  --ink-700: #33433A;
+  --ink-500: #5E6E64;
+  --ink-400: #86958B;
+  --ink-300: #B4C0B8;
+
+  /* the "royal" tokens drive links, focus, buttons and info alerts: now green */
+  --royal-700: #1C5C36;
+  --royal-600: #2E8A52;
+  --royal-500: #3FA865;
+  --royal-100: #D3EEDD;
+  --royal-050: #EDF8F1;
+  --navy-900: #0C2416;
+  --navy-800: #123220;
+  --sky-500:  #51BE78;
+  --sky-050:  #EDF8F1;
+
+  --canvas:   #F5F8F5;
+  --surface:  #FFFFFF;
+  --line:     #DFE7E1;
+  --line-soft:#EBF0EC;
+
+  --shadow-xs: 0 1px 2px rgba(12, 36, 22, .06);
+  --shadow-sm: 0 2px 8px rgba(12, 36, 22, .07);
+  --shadow-md: 0 8px 24px rgba(12, 36, 22, .09);
+  --shadow-lg: 0 18px 48px rgba(12, 36, 22, .14);
+  --ring: 0 0 0 4px rgba(81, 190, 120, .22);
+
+  --zfa-brand: #51BE78;
+  --zfa-deep:  #1C5C36;
+  --zfa-forest:#0C2416;
+
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink-700);
+}
+
+html[data-theme="dark"] body.zf-auth {
+  --ink-900: #EEF5F0;
+  --ink-700: #C5D3CA;
+  --ink-500: #93A59A;
+  --ink-400: #74867B;
+  --ink-300: #45554B;
+  --royal-700: #8FE0AB;
+  --royal-600: #6FD495;
+  --royal-500: #51BE78;
+  --royal-100: #1D3B29;
+  --royal-050: #13281B;
+  --navy-900: #EEF5F0;
+  --sky-050:  #13281B;
+  --canvas:   #08130D;
+  --surface:  #0F1E15;
+  --line:     #22362A;
+  --line-soft:#182A1F;
+  --ring: 0 0 0 4px rgba(81, 190, 120, .3);
+}
+
+body.zf-auth ::selection { background: #CDEFD9; color: #0C2416; }
+
+/* Skip link (keyboard users) */
+.zfa-skip {
+  position: absolute; left: 16px; top: -60px; z-index: 50;
+  padding: 10px 16px; border-radius: 10px;
+  background: var(--zfa-deep); color: #fff; font-weight: 700; font-size: 13px;
+  transition: top .2s ease;
+}
+.zfa-skip:focus { top: 16px; color: #fff; }
+
+/* --------------------------------------------------------------- Layout */
+.zfa {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(440px, 1fr);
+}
+
+/* ---------------------------------------------------------- Story panel */
+.zfa-story {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 14px 0 14px 14px;
+  border-radius: 28px;
+  padding: clamp(28px, 3.6vw, 52px);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+  color: #fff;
+  background: var(--zfa-forest);
+  min-height: calc(100dvh - 28px);
+  position: sticky; top: 14px;
+  align-self: start;
+}
+.zfa-photo {
+  position: absolute; inset: 0; z-index: -2;
+  background-size: cover; background-position: center 35%;
+  transform: scale(1.04);
+  animation: zfa-drift 22s ease-in-out infinite alternate;
+}
+.zfa-story::before {
+  /* forest-green wash: dark at top & bottom for legibility, photo shows through the middle */
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(8, 26, 15, .84) 0%, rgba(8, 26, 15, .5) 26%, rgba(8, 26, 15, .72) 52%, rgba(8, 26, 15, .95) 100%),
+    linear-gradient(90deg, rgba(8, 26, 15, .55) 0%, rgba(8, 26, 15, 0) 75%),
+    radial-gradient(120% 80% at 0% 100%, rgba(28, 92, 54, .65), transparent 60%);
+}
+.zfa-story::after {
+  /* fine grain for depth */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+@keyframes zfa-drift { to { transform: scale(1.1) translate3d(-1.5%, -1%, 0); } }
+
+/* Brand */
+.zfa-brand { display: inline-flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+.zfa-brand:hover { color: #fff; }
+.zfa-brand img {
+  width: 44px; height: 44px; object-fit: contain; flex-shrink: 0;
+  padding: 6px; border-radius: 13px; background: #fff;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .45);
+}
+.zfa-brand b { display: block; font-family: var(--font-display); font-size: 16px; letter-spacing: -.01em; line-height: 1.2; }
+.zfa-brand small {
+  display: block; margin-top: 2px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #A9E4BF;
+}
+
+.zfa-story__body { max-width: 540px; }
+.zfa-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: .02em;
+  background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.zfa-eyebrow i { font-size: 7px; color: var(--zfa-brand); filter: drop-shadow(0 0 6px rgba(81, 190, 120, .9)); }
+
+.zfa-story h1 {
+  margin: 20px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.5vw, 48px);
+  line-height: 1.08; letter-spacing: -.03em; font-weight: 700;
+  color: #fff; max-width: 15ch;
+  text-wrap: balance;
+}
+.zfa-copy { margin: 16px 0 0; max-width: 44ch; font-size: 15px; line-height: 1.6; color: rgba(236, 246, 239, .82); }
+
+.zfa-points { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 14px; }
+.zfa-points li { display: flex; align-items: center; gap: 14px; }
+.zfa-points i {
+  width: 42px; height: 42px; flex-shrink: 0; border-radius: 13px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 15px; color: #B9F0CB;
+  background: rgba(81, 190, 120, .16); border: 1px solid rgba(143, 224, 171, .28);
+}
+.zfa-points span { font-size: 13px; line-height: 1.45; color: rgba(236, 246, 239, .72); }
+.zfa-points b { display: block; font-size: 14px; font-weight: 700; color: #fff; }
+
+/* Stats strip */
+.zfa-stats {
+  margin: 0; display: grid; grid-template-columns: repeat(3, 1fr);
+  border-radius: 18px; overflow: hidden;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.zfa-stats > div { padding: 16px 18px; display: flex; flex-direction: column-reverse; gap: 2px; }
+.zfa-stats > div + div { border-left: 1px solid rgba(255, 255, 255, .12); }
+.zfa-stats dd { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: #fff; }
+.zfa-stats dt { font-size: 11.5px; font-weight: 600; color: rgba(236, 246, 239, .66); }
+.zfa-legal { margin: 18px 0 0; font-size: 12px; color: rgba(236, 246, 239, .55); }
+
+/* ----------------------------------------------------------- Form panel */
+.zfa-panel {
+  display: flex; flex-direction: column;
+  min-height: 100dvh;
+  padding: 22px clamp(20px, 4vw, 56px);
+}
+.zfa-top { display: flex; align-items: center; justify-content: flex-end; gap: 16px; min-height: 44px; }
+.zfa-brand--mobile { display: none; }
+.zfa-back {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 38px; padding: 0 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--ink-500);
+  border: 1px solid var(--line); background: var(--surface);
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+.zfa-back i { font-size: 11px; transition: transform .18s ease; }
+.zfa-back:hover { color: var(--zfa-deep); border-color: #BFE6CD; background: var(--royal-050); }
+.zfa-back:hover i { transform: translateX(-2px); }
+
+.zfa-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 0; }
+
+/* The card becomes a clean, borderless form block on the light panel */
+body.zf-auth .auth-card {
+  width: min(420px, 100%);
+  background: transparent; border: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  padding: 0; border-radius: 0;
+  animation: zfa-rise .55s cubic-bezier(.2, .9, .3, 1) both;
+}
+body.zf-auth .auth-card.wide { width: min(560px, 100%); }
+@keyframes zfa-rise { from { opacity: 0; transform: translateY(14px); } }
+
+body.zf-auth .auth-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.4vw, 32px); font-weight: 700; letter-spacing: -.03em; line-height: 1.15;
+  color: var(--ink-900);
+}
+body.zf-auth .auth-card .auth-sub { margin: 10px 0 28px; font-size: 14.5px; line-height: 1.55; color: var(--ink-500); }
+body.zf-auth .auth-card form { gap: 16px; }
+
+/* Inputs */
+body.zf-auth .ffield input {
+  height: 58px; padding: 24px 16px 8px;
+  font-size: 15px; color: var(--ink-900);
+  border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+body.zf-auth .ffield input:hover { border-color: var(--ink-300); }
+body.zf-auth .ffield input:focus,
+body.zf-auth .ffield input:not(:placeholder-shown) { border-color: var(--royal-500); }
+body.zf-auth .ffield input:focus { box-shadow: var(--ring); }
+body.zf-auth .ffield label { left: 17px; font-size: 14px; color: var(--ink-400); }
+body.zf-auth .ffield input:focus + label,
+body.zf-auth .ffield input:not(:placeholder-shown) + label { top: 15px; font-size: 10.5px; color: var(--royal-600); }
+body.zf-auth .ffield input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px var(--surface) inset; -webkit-text-fill-color: var(--ink-900); }
+body.zf-auth .pw-eye { right: 9px; width: 38px; height: 38px; border-radius: 10px; }
+body.zf-auth .pw-eye:hover { background: var(--royal-050); color: var(--royal-700); }
+
+/* Remember / forgot row */
+body.zf-auth .auth-row { font-size: 13px; margin-top: 2px; }
+body.zf-auth .auth-row .remember { color: var(--ink-500); }
+body.zf-auth .auth-row .remember input { accent-color: var(--zfa-deep); width: 17px; height: 17px; }
+body.zf-auth .auth-row a { color: var(--royal-600); }
+body.zf-auth .auth-row a:hover { color: var(--royal-700); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Buttons */
+body.zf-auth .btn-primary {
+  background: linear-gradient(180deg, #3FA865 0%, #1C5C36 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 10px 24px -10px rgba(28, 92, 54, .65);
+}
+body.zf-auth .btn-primary:hover {
+  background: linear-gradient(180deg, #46B56E 0%, #17502F 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 14px 30px -10px rgba(28, 92, 54, .7);
+}
+body.zf-auth .btn-primary:focus-visible { outline: none; box-shadow: var(--ring); }
+body.zf-auth .btn-lg { height: 54px; border-radius: 14px; font-size: 15px; }
+body.zf-auth .btn-ghost:hover,
+body.zf-auth .btn-soft { color: var(--royal-700); }
+
+/* Secondary links */
+body.zf-auth .alt-link { margin-top: 22px; font-size: 14px; color: var(--ink-500); }
+body.zf-auth .alt-link a { color: var(--royal-600); }
+body.zf-auth .alt-link a:hover { color: var(--royal-700); }
+body.zf-auth .alt-link a.muted { color: var(--ink-400); font-weight: 600; font-size: 13px; }
+body.zf-auth .alt-link a.muted:hover { color: var(--royal-700); }
+
+/* Small status badge above a heading (e.g. staff sign-in) */
+.zfa-badge {
+  display: inline-flex; align-items: center; gap: 7px; margin-bottom: 16px;
+  padding: 6px 12px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--royal-700); background: var(--royal-050); border: 1px solid var(--royal-100);
+}
+.zfa-badge i { font-size: 11px; }
+
+/* Divider: "New to Zebra Foundation?" */
+.zfa-divider {
+  display: flex; align-items: center; gap: 14px; margin: 26px 0 16px;
+  font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--ink-400);
+}
+.zfa-divider::before, .zfa-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.zfa-create {
+  width: 100%; height: 52px; border-radius: 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 14.5px; font-weight: 700; color: var(--zfa-deep);
+  background: var(--surface); border: 1.5px solid var(--line);
+  transition: border-color .18s ease, background .18s ease, transform .16s ease;
+}
+.zfa-create:hover { color: var(--zfa-deep); border-color: #A9DDBC; background: var(--royal-050); }
+.zfa-create:active { transform: scale(.985); }
+.zfa-create i { font-size: 13px; }
+html[data-theme="dark"] body.zf-auth .zfa-create { color: var(--royal-700); }
+
+.zfa-staff { margin: 26px 0 0; text-align: center; }
+.zfa-staff a {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12.5px; font-weight: 600; color: var(--ink-400);
+}
+.zfa-staff a:hover { color: var(--royal-700); }
+
+/* Alerts on green */
+body.zf-auth .alert { margin-bottom: 18px; border-radius: 14px; }
+body.zf-auth .alert-info { background: var(--royal-050); border-color: var(--royal-100); color: var(--royal-700); }
+
+/* Footer */
+.zfa-foot {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px;
+  padding-top: 18px; border-top: 1px solid var(--line-soft);
+  font-size: 12.5px; color: var(--ink-400);
+}
+.zfa-secure { display: inline-flex; align-items: center; gap: 8px; }
+.zfa-secure i { color: var(--royal-500); font-size: 11px; }
+.zfa-foot nav { display: flex; gap: 18px; }
+.zfa-foot nav a { color: var(--ink-500); font-weight: 600; }
+.zfa-foot nav a:hover { color: var(--royal-700); }
+
+/* Registration step indicator & chips pick up green automatically via tokens;
+   catch any hard-coded blue shadows from zstudent.css */
+body.zf-auth .mini-cal td.today { box-shadow: 0 4px 12px rgba(28, 92, 54, .3); }
+
+/* Focus visibility everywhere on these screens */
+body.zf-auth a:focus-visible,
+body.zf-auth button:focus-visible,
+body.zf-auth input[type="checkbox"]:focus-visible { outline: 2px solid var(--royal-500); outline-offset: 3px; border-radius: 6px; }
+
+/* ------------------------------------------------------------ Responsive */
+@media (max-width: 1080px) {
+  .zfa { grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr); }
+  .zfa-points li:nth-child(3) { display: none; }
+}
+
+@media (max-width: 940px) {
+  .zfa { grid-template-columns: 1fr; }
+  .zfa-story { display: none; }
+  .zfa-panel { padding: 16px 20px 20px; }
+  .zfa-top { justify-content: space-between; }
+  .zfa-brand--mobile { display: inline-flex; color: var(--ink-900); }
+  .zfa-brand--mobile:hover { color: var(--ink-900); }
+  .zfa-brand--mobile img { width: 38px; height: 38px; padding: 5px; border-radius: 11px; box-shadow: 0 0 0 1px var(--line); }
+  .zfa-brand--mobile b { font-size: 15px; }
+  .zfa-brand--mobile small { color: var(--royal-600); }
+  .zfa-body { align-items: flex-start; padding: clamp(28px, 7vh, 72px) 0 32px; }
+
+  /* slim photo banner above the form keeps the brand feeling on phones */
+  body.zf-auth .zfa-panel::before {
+    content: ""; display: block; height: 4px; margin: -16px -20px 16px;
+    background: linear-gradient(90deg, #1C5C36, #51BE78, #1C5C36);
+  }
+}
+
+@media (max-width: 480px) {
+  .zfa-back { height: 36px; padding: 0 12px; }
+  .zfa-back span, .zfa-back { font-size: 12.5px; }
+  .zfa-foot { justify-content: center; text-align: center; }
+  body.zf-auth .ffield input { font-size: 16px; } /* stops iOS zoom on focus */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zfa-photo { animation: none; }
+  body.zf-auth .auth-card { animation: none; }
+}
+
+/* Logo (assets/img/logo-green.png) is wide: show it whole on a white tile */
+.zfa-brand img {
+  width: auto; height: 54px; max-width: 96px; object-fit: contain;
+  padding: 6px 10px; background: #fff; border-radius: 14px;
+  box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .45);
+}
+@media (max-width: 940px) {
+  .zfa-brand--mobile img { height: 46px; max-width: 82px; padding: 5px 8px; box-shadow: 0 0 0 1px var(--line); }
+}
+
+/* Narrow phones: keep the brand on one line, back button becomes an icon */
+.zfa-brand b, .zfa-back { white-space: nowrap; }
+@media (max-width: 440px) {
+  .zfa-back { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .zfa-back span { display: none; }
+  .zfa-back i { font-size: 13px; }
+}
+
+/* Logo shown on its own transparent background (no white tile) */
+.zfa-brand img,
+.zfa-brand--mobile img {
+  padding: 0; background: none; border-radius: 0; box-shadow: none;
+}
+.zfa-story .zfa-brand img { filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35)); }

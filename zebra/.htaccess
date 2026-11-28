@@ -1,0 +1,31 @@
+# Zebra Foundation Management System — root access rules
+# (Security headers and backup/dump file blocking are inherited from the
+#  site root .htaccess. Rewrite rules are NOT inherited, so the HTTPS
+#  redirect is repeated here.)
+
+RewriteEngine On
+
+# Preferred domain: zebrafoundation.in -> www (same rule as the site root;
+# only the bare domain matches, so localhost/www cannot loop)
+RewriteCond %{HTTP_HOST} ^zebrafoundation\.in(:[0-9]+)?$ [NC]
+RewriteRule ^ https://www.zebrafoundation.in%{REQUEST_URI} [L,R=301,NE]
+
+# Force HTTPS in production (never on localhost / XAMPP)
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$ [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Block direct web access to private application folders
+RewriteRule ^(config|includes|logs|database|_unused_media|_backup[^/]*)(/|$) - [F,L]
+
+# Library folders: files are require()'d by PHP, never fetched by the browser
+RewriteRule ^(PHPMailer|font)(/|$) - [F,L]
+RewriteRule ^fpdf\.php$ - [F,L]
+
+# Never serve hidden files (.git, .env, .htaccess itself is protected by Apache)
+RewriteRule (^|/)\. - [F,L]
+
+# Sensible defaults
+Options -Indexes
+AddDefaultCharset UTF-8

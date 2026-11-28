@@ -1,0 +1,12 @@
+# Environment / secrets
+.env
+
+# Runtime artifacts
+logs/
+uploads/
+_unused_media/
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+*.log
